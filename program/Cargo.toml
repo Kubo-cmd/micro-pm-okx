@@ -1,5 +1,5 @@
 [workspace]
-members = ["programs/kicktick"]
+members = ["programs/micropm"]
 resolver = "2"
 
 [profile.release]

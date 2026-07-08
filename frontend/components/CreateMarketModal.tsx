@@ -30,7 +30,7 @@ export default function CreateMarketModal({ onClose }: Props) {
   const [fixtureId, setFixtureId] = useState('1001');
 
   const handleCreate = () => {
-    // TODO: Call KickTickManager.createMarket()
+    // TODO: Call MicroPmManager.createMarket()
     console.log('Creating market:', { fixtureId, marketType, description, duration });
     alert('Market created! (Connect SDK for real transactions)');
     onClose();

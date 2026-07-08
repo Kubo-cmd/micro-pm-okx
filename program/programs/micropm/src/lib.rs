@@ -1,5 +1,5 @@
-// kicktick/programs/kicktick/src/lib.rs
-// KickTick: Sub-minute micro prediction markets on Solana
+// micropm/programs/micropm/src/lib.rs
+// MicroPM: Sub-minute micro prediction markets on Solana
 // Settles using TxODDS oracle data with Merkle proof validation
 
 use anchor_lang::prelude::*;
@@ -82,7 +82,7 @@ pub struct MarketVault {
 // ===== Instructions =====
 
 #[program]
-pub mod kicktick {
+pub mod micropm {
     use super::*;
 
     /// Create a new micro prediction market
@@ -96,11 +96,11 @@ pub mod kicktick {
     ) -> Result<()> {
         require!(
             duration_seconds >= MIN_MARKET_DURATION && duration_seconds <= MAX_MARKET_DURATION,
-            KickTickError::InvalidDuration
+            MicroPmError::InvalidDuration
         );
         require!(
             description.len() <= 128,
-            KickTickError::DescriptionTooLong
+            MicroPmError::DescriptionTooLong
         );
 
         let clock = Clock::get()?;
@@ -130,13 +130,13 @@ pub mod kicktick {
         side: Outcome,
         amount: u64,
     ) -> Result<()> {
-        require!(amount > 0, KickTickError::ZeroAmount);
+        require!(amount > 0, MicroPmError::ZeroAmount);
         
         let market = &mut ctx.accounts.market;
-        require!(market.status == MarketStatus::Open, KickTickError::MarketNotOpen);
+        require!(market.status == MarketStatus::Open, MicroPmError::MarketNotOpen);
         
         let clock = Clock::get()?;
-        require!(clock.unix_timestamp < market.end_time, KickTickError::MarketExpired);
+        require!(clock.unix_timestamp < market.end_time, MicroPmError::MarketExpired);
 
         // Transfer tokens from bettor to vault
         let cpi_accounts = Transfer {
@@ -150,9 +150,9 @@ pub mod kicktick {
 
         // Update market totals
         match side {
-            Outcome::Yes => market.total_yes_amount = market.total_yes_amount.checked_add(amount).ok_or(KickTickError::Overflow)?,
-            Outcome::No => market.total_no_amount = market.total_no_amount.checked_add(amount).ok_or(KickTickError::Overflow)?,
-            _ => return Err(KickTickError::InvalidSide.into()),
+            Outcome::Yes => market.total_yes_amount = market.total_yes_amount.checked_add(amount).ok_or(MicroPmError::Overflow)?,
+            Outcome::No => market.total_no_amount = market.total_no_amount.checked_add(amount).ok_or(MicroPmError::Overflow)?,
+            _ => return Err(MicroPmError::InvalidSide.into()),
         };
 
         // Create/update position
@@ -160,7 +160,7 @@ pub mod kicktick {
         position.owner = ctx.accounts.bettor.key();
         position.market = market.key();
         position.side = side;
-        position.amount = position.amount.checked_add(amount).ok_or(KickTickError::Overflow)?;
+        position.amount = position.amount.checked_add(amount).ok_or(MicroPmError::Overflow)?;
         position.claimed = false;
         position.bump = ctx.bumps.position;
 
@@ -177,11 +177,11 @@ pub mod kicktick {
     ) -> Result<()> {
         let market = &mut ctx.accounts.market;
         
-        require!(market.status == MarketStatus::Open || market.status == MarketStatus::Expired, KickTickError::AlreadySettled);
+        require!(market.status == MarketStatus::Open || market.status == MarketStatus::Expired, MicroPmError::AlreadySettled);
         
         let clock = Clock::get()?;
-        require!(clock.unix_timestamp >= market.end_time, KickTickError::MarketStillOpen);
-        require!(clock.unix_timestamp <= market.settle_time + 300, KickTickError::SettlementWindowClosed);
+        require!(clock.unix_timestamp >= market.end_time, MicroPmError::MarketStillOpen);
+        require!(clock.unix_timestamp <= market.settle_time + 300, MicroPmError::SettlementWindowClosed);
 
         // Determine outcome based on market type and odds
         let outcome = determine_outcome(
@@ -203,24 +203,24 @@ pub mod kicktick {
         let market = &ctx.accounts.market;
         let position = &mut ctx.accounts.position;
 
-        require!(market.status == MarketStatus::Settled, KickTickError::NotSettled);
-        require!(!position.claimed, KickTickError::AlreadyClaimed);
-        require!(position.side == market.outcome, KickTickError::LostBet);
+        require!(market.status == MarketStatus::Settled, MicroPmError::NotSettled);
+        require!(!position.claimed, MicroPmError::AlreadyClaimed);
+        require!(position.side == market.outcome, MicroPmError::LostBet);
 
         // Calculate payout: proportional share of losing side + your stake back
-        let total_pool = market.total_yes_amount.checked_add(market.total_no_amount).ok_or(KickTickError::Overflow)?;
+        let total_pool = market.total_yes_amount.checked_add(market.total_no_amount).ok_or(MicroPmError::Overflow)?;
         let winning_pool = match market.outcome {
             Outcome::Yes => market.total_yes_amount,
             Outcome::No => market.total_no_amount,
-            _ => return Err(KickTickError::InvalidOutcome.into()),
+            _ => return Err(MicroPmError::InvalidOutcome.into()),
         };
 
         // Payout = (your_share_of_winning_pool / winning_pool) * total_pool
         let payout = (position.amount as u128)
             .checked_mul(total_pool as u128)
-            .ok_or(KickTickError::Overflow)?
+            .ok_or(MicroPmError::Overflow)?
             .checked_div(winning_pool as u128)
-            .ok_or(KickTickError::DivisionByZero)? as u64;
+            .ok_or(MicroPmError::DivisionByZero)? as u64;
 
         // Transfer from vault to winner
         let market_key = market.key();
@@ -245,11 +245,11 @@ pub mod kicktick {
     pub fn cancel_market(ctx: Context<CancelMarket>) -> Result<()> {
         let market = &mut ctx.accounts.market;
         
-        require!(market.creator == ctx.accounts.creator.key(), KickTickError::NotCreator);
-        require!(market.status == MarketStatus::Open, KickTickError::CannotCancel);
+        require!(market.creator == ctx.accounts.creator.key(), MicroPmError::NotCreator);
+        require!(market.status == MarketStatus::Open, MicroPmError::CannotCancel);
         
         let clock = Clock::get()?;
-        require!(clock.unix_timestamp < market.end_time, KickTickError::MarketExpired);
+        require!(clock.unix_timestamp < market.end_time, MicroPmError::MarketExpired);
 
         market.status = MarketStatus::Cancelled;
         market.outcome = Outcome::Cancelled;
@@ -262,8 +262,8 @@ pub mod kicktick {
         let market = &ctx.accounts.market;
         let position = &mut ctx.accounts.position;
 
-        require!(market.status == MarketStatus::Cancelled, KickTickError::NotCancelled);
-        require!(!position.claimed, KickTickError::AlreadyClaimed);
+        require!(market.status == MarketStatus::Cancelled, MicroPmError::NotCancelled);
+        require!(!position.claimed, MicroPmError::AlreadyClaimed);
 
         let refund_amount = position.amount;
 
@@ -422,7 +422,7 @@ pub struct RefundCancelled<'info> {
 // ===== Errors =====
 
 #[error_code]
-pub enum KickTickError {
+pub enum MicroPmError {
     #[msg("Invalid market duration (must be 15-300 seconds)")]
     InvalidDuration,
     #[msg("Description too long (max 128 chars)")]

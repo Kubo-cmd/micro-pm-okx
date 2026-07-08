@@ -1,5 +1,5 @@
 /**
- * KickTick Logic Simulation (Pure JS — no imports needed)
+ * MicroPM Logic Simulation (Pure JS — no imports needed)
  * Tests: spike detection, settlement, payouts, lifecycle
  */
 
@@ -60,7 +60,7 @@ function odds(fid, home, draw = 280, away = 220, ts = Date.now()) {
 }
 
 // ===== Run Tests =====
-console.log('\n=== KickTick Simulation ===\n');
+console.log('\n=== MicroPM Simulation ===\n');
 
 console.log('1. Spike Detection\n');
 const d = new SpikeDetector();

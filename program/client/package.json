@@ -1,7 +1,7 @@
 {
-  "name": "kicktick-client",
+  "name": "micromarket-client",
   "version": "0.1.0",
-  "description": "KickTick micro prediction markets SDK",
+  "description": "MicroPM micro prediction markets SDK",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {

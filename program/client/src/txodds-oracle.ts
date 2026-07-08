@@ -1,6 +1,6 @@
 /**
  * TxODDS Oracle Integration Client
- * Handles: auth, subscription, streaming, and data parsing for KickTick
+ * Handles: auth, subscription, streaming, and data parsing for MicroPM
  * 
  * API spec: https://txline.txodds.com/docs/docs.yaml
  * Docs: https://txline.txodds.com/documentation/quickstart

@@ -1,13 +1,13 @@
 // lib/constants.ts
-// Program IDs and network config for KickTick
+// Program IDs and network config for MicroPM
 
 export const CONFIG = {
   // Solana cluster
   cluster: 'devnet',
   rpcUrl: 'https://api.devnet.solana.com',
 
-  // KickTick program (replace after deploy)
-  kicktickProgramId: 'KTCKiCkTiCkTiCkTiCkTiCkTiCkTiCkTiCkTiCkTiCk',
+  // MicroPM program (replace after deploy)
+  micropmProgramId: 'KTCKiCkTiCkTiCkTiCkTiCkTiCkTiCkTiCkTiCkTiCk',
 
   // TxODDS Oracle
   txodds: {

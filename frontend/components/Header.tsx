@@ -10,7 +10,7 @@ export default function Header() {
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal to-cyan flex items-center justify-center font-bold text-sm">
             KT
           </div>
-          <span className="font-bold text-lg">KickTick</span>
+          <span className="font-bold text-lg">MicroPM</span>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal/20 text-teal font-mono">SOLANA</span>
         </div>
         <div className="flex items-center gap-4">
@@ -21,7 +21,7 @@ export default function Header() {
             Markets
           </a>
           <a
-            href="https://github.com/Kubo-cmd/kicktick"
+            href="https://github.com/Kubo-cmd/micro-pm-okx"
             target="_blank"
             className="text-sm text-gray-400 hover:text-white transition"
           >

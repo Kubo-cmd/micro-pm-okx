@@ -64,7 +64,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="px-6 py-12 max-w-6xl mx-auto text-center">
         <h1 className="text-4xl md:text-6xl font-bold mb-4">
-          <span className="gradient-text">KickTick</span>
+          <span className="gradient-text">MicroPM</span>
         </h1>
         <p className="text-gray-400 text-lg max-w-2xl mx-auto mb-8">
           Sub-minute micro prediction markets on Solana.<br />

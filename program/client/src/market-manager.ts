@@ -1,5 +1,5 @@
 /**
- * KickTick Market Manager
+ * MicroPM Market Manager
  * High-level SDK for creating, betting, and settling micro prediction markets
  */
 
@@ -67,7 +67,7 @@ export interface PlaceBetParams {
 
 const IDL: Idl = {
   version: '0.1.0',
-  name: 'kicktick',
+  name: 'micropm',
   instructions: [
     {
       name: 'createMarket',
@@ -231,7 +231,7 @@ const PROGRAM_ID = new PublicKey('KTCKiCkTiCkTiCkTiCkTiCkTiCkTiCkTiCkTiCkTiCk');
 
 // ===== Market Manager =====
 
-export class KickTickManager {
+export class MicroPmManager {
   private program: Program<Idl>;
   private provider: AnchorProvider;
   private txodds: TxOddsClient;

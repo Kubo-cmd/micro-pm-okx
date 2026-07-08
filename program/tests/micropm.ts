@@ -1,19 +1,19 @@
-// kicktick/tests/kicktick.ts
+// micropm/tests/micropm.ts
 import * as anchor from '@coral-xyz/anchor';
 import { Program } from '@coral-xyz/anchor';
 import { Keypair, PublicKey, SystemProgram } from '@solana/web3.js';
 import { assert } from 'chai';
 
-import { Kicktick } from '../target/types/kicktick';
+import { Micropm } from '../target/types/micropm';
 
 const TXORACLE_PROGRAM_ID = new PublicKey('6pW64gN1s2uqjHkn1unFeEjAwJkPGHoppGvS715wyP2J');
 const USDT_MINT = new PublicKey('ELWTKspHKCnCfCiCiqYw1EDH77k8VCP74dK9qytG2Ujh');
 
-describe('KickTick', () => {
+describe('MicroPM', () => {
   const provider = anchor.AnchorProvider.env();
   anchor.setProvider(provider);
 
-  const program = anchor.workspace.Kicktick as Program<Kicktick>;
+  const program = anchor.workspace.Micropm as Program<Micropm>;
   const creator = provider.wallet;
 
   let marketPda: PublicKey;

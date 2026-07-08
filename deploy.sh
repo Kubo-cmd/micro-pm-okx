@@ -1,20 +1,20 @@
 #!/bin/bash
-# deploy.sh - Deploy KickTick to Solana
+# deploy.sh - Deploy MicroPM to Solana
 # Prerequisites: anchor CLI, solana CLI, node/yarn
 
 set -e
 
 NETWORK=${1:-devnet}
-echo "Deploying KickTick to: $NETWORK"
+echo "Deploying MicroPM to: $NETWORK"
 
-# ===== Build & Deploy KickTick =====
-echo "Building KickTick program..."
-cd kicktick
+# ===== Build & Deploy MicroPM =====
+echo "Building MicroPM program..."
+cd program
 anchor build
 
 # Get program ID from keypair
-PROGRAM_ID=$(solana address -k target/deploy/kicktick-keypair.json)
-echo "KickTick Program ID: $PROGRAM_ID"
+PROGRAM_ID=$(solana address -k target/deploy/micropm-keypair.json)
+echo "MicroPM Program ID: $PROGRAM_ID"
 
 # Deploy
 if [ "$NETWORK" = "devnet" ]; then
@@ -26,11 +26,11 @@ fi
 cd ..
 
 # ===== Optional: Initialize (if init script exists) =====
-if [ -f "kicktick/scripts/init-kicktick.ts" ]; then
-  echo "Initializing KickTick on $NETWORK..."
-  npx ts-node kicktick/scripts/init-kicktick.ts --cluster $NETWORK
+if [ -f "program/scripts/init-micropm.ts" ]; then
+  echo "Initializing MicroPM on $NETWORK..."
+  npx ts-node program/scripts/init-micropm.ts --cluster $NETWORK
 else
-  echo "Skipping init (no kicktick/scripts/init-kicktick.ts found)"
+  echo "Skipping init (no program/scripts/init-micropm.ts found)"
 fi
 
 # ===== Save deployment info =====
@@ -38,7 +38,7 @@ cat > deployment-${NETWORK}.json << EOF
 {
   "network": "$NETWORK",
   "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "kicktick": {
+  "micropm": {
     "programId": "$PROGRAM_ID"
   },
   "txodds": {
@@ -49,7 +49,7 @@ EOF
 
 echo ""
 echo "Deployment complete!"
-echo "KickTick Program ID: $PROGRAM_ID"
+echo "MicroPM Program ID: $PROGRAM_ID"
 echo "Config saved to: deployment-${NETWORK}.json"
 echo ""
 echo "Next: cd frontend && npm run dev"

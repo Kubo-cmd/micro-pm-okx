@@ -1,12 +1,12 @@
 [package]
-name = "kicktick"
+name = "micropm"
 version = "0.1.0"
 description = "Sub-minute micro prediction markets with TxODDS settlement"
 edition = "2021"
 
 [lib]
 crate-type = ["cdylib", "lib"]
-name = "kicktick"
+name = "micropm"
 
 [features]
 default = []
