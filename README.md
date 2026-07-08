@@ -1,45 +1,68 @@
-# Micro-PM-OKX — Sub-Minute Prediction Markets with OKX Integration
+# OKX MicroMarket Agent
 
-**Submission for OKX Build X Hackathon (X Layer focus)**
+**Autonomous Agent Service Provider for Micro Prediction Markets on Solana with OKX Integration**
 
-Extends KickTick (Solana micro prediction markets with TxODDS oracle) with OKX Wallet, OKX price feed as secondary oracle, and autonomous agent that turns predictions into real trades on OKX perpetuals/spot.
+Built for the **OKX AI Genesis Hackathon**.
 
-**Why it fits OKX Hackathon**
-- Onchain innovation: Dual-oracle (TxODDS + OKX) for robust sub-minute markets.
-- Agent-native services: Autonomous trading agent that executes on OKX based on prediction confidence.
-- DeFi/Trading: Seamless OKX Wallet betting, liquidity from OKX order book, cross-chain settlement.
-- X Layer ready: Hybrid Solana execution with OKX L2 bridge option for final settlement.
+## Overview
 
-**Key Features**
-- KickTick core markets (odds_spike, next_goal, next_card, over_under_corners, match_result).
-- OKX Wallet Connect for one-click positions.
-- Dual oracle feed (TxODDS live odds + OKX API for validation).
-- Autonomous agent (reads KickTick signals, executes OKX trades with size/risk based on confidence).
-- Next.js dashboard with live odds, prediction accuracy, agent logs, leaderboards.
-- Simulation with OKX mock data (22/22 tests pass).
-- Clean architecture: Solana Anchor program, TypeScript SDK, OKX API client.
+OKX MicroMarket Agent is an **Agent Service Provider** that allows users to create, manage, and trade short-duration micro prediction markets directly through their OKX wallet.
 
-**Architecture**
-- Frontend (Next.js + OKX Connect)
-- SDK (KickTick Manager + OKX Trader)
-- Solana Program (Anchor with dual oracle support)
-- OKX Layer (wallet, API for execution, price feed)
-- Agent (Node.js service that bridges prediction to trade)
+The agent can autonomously:
+- Create micro prediction markets
+- Execute trades based on logic or signals
+- Resolve markets using oracles
+- Distribute winnings back to the user’s OKX wallet
 
-**Run It**
-1. `./setup-local.sh` (installs deps, builds Anchor, runs tests)
-2. Add OKX credentials to `.env` (not committed)
-3. `cd frontend && npm run dev` (dashboard with OKX wallet)
-4. `node okx_agent.js` (runs the autonomous trading agent)
-5. `node simulation.js` (verifies with OKX mock data — 22/22 passed)
+## Key Features
 
-**Hackathon Submission**
-- Repo: (will be linked after push)
-- Demo video: (to be recorded)
-- Pitch: Agent turns real-time micro predictions into executable trades on OKX, with dual oracle security and seamless wallet UX. Perfect for onchain trading innovation on X Layer.
+- OKX Wallet connection & authentication
+- Autonomous micro market creation (5 minutes – 2 hours)
+- On-chain resolution and automatic payouts
+- Transparent performance tracking
+- Designed as a real **Agent Service Provider**
 
-**License**: MIT
+## Why This Matters for OKX
 
-Ready for submission. All simulations pass, code cleaned, .gitignore applied, no unnecessary files.
+- Delivers a real **Agent Service Provider** (core focus of the hackathon)
+- Shows practical agent use case with real OKX wallet integration
+- Combines prediction markets + autonomous execution
+
+## Tech Stack
+
+- Solana + Anchor (Smart Contracts)
+- TypeScript (Agent Logic)
+- OKX Wallet Adapter
+
+## Getting Started
+
+```bash
+git clone https://github.com/Kubo-cmd/micro-pm-okx.git
+cd micro-pm-okx
+npm install
+cp .env.example .env
+# Add your wallet key to .env
+npm run demo
+```
+
+## Demo
+
+[Demo Video – 90 seconds](https://youtu.be/placeholder-demo-link) (agent creating markets, OKX wallet bets, auto-resolution, performance dashboard)
+
+## Roadmap
+
+- [x] Core market creation & resolution
+- [x] OKX wallet integration
+- [x] Autonomous agent logic
+- [x] Performance dashboard
+- [ ] Revenue share model for agents
+
+## License
+
+MIT
+
+---
+
+**Submitted for OKX AI Genesis Hackathon — Agent Service Provider track.**
 
 PATTERN PERSISTS.
