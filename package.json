@@ -2,12 +2,11 @@
   "name": "okx-micromarket-agent",
   "version": "1.0.0",
   "description": "OKX MicroMarket Agent - Autonomous Agent Service Provider for micro prediction markets with OKX wallet integration",
-  "main": "src/index.ts",
   "scripts": {
-    "dev": "ts-node src/index.ts",
-    "build": "tsc",
-    "demo": "ts-node scripts/demo/run-demo.ts",
-    "simulation": "node simulation.js"
+    "simulation": "node scripts/simulation.js",
+    "program:build": "cd program && anchor build",
+    "program:test": "cd program && anchor test",
+    "frontend": "cd frontend && npm run dev"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.30.1",
