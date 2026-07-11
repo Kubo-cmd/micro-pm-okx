@@ -63,20 +63,49 @@ export default function HomePage() {
 
       {/* Hero */}
       <section className="px-6 py-12 max-w-6xl mx-auto text-center">
+        <p className="text-xs tracking-[0.25em] text-teal uppercase mb-3">
+          OKX.AI · Agent Service Provider
+        </p>
         <h1 className="text-4xl md:text-6xl font-bold mb-4">
-          <span className="gradient-text">MicroPM</span>
+          <span className="gradient-text">MicroPM Agent</span>
         </h1>
         <p className="text-gray-400 text-lg max-w-2xl mx-auto mb-8">
-          Sub-minute micro prediction markets on Solana.<br />
-          Settle in <span className="text-teal">&lt;60s</span> using live TxODDS odds + on-chain Merkle proofs.
+          Autonomous micro prediction markets on Solana.<br />
+          The agent creates, trades, and settles markets in{' '}
+          <span className="text-teal">&lt;60s</span> via TxODDS — payouts back to your wallet.
         </p>
         <div className="flex gap-4 justify-center">
           <button className="btn-primary" onClick={() => setShowCreate(true)}>
             Create Market
           </button>
+          <a href="#agent" className="btn-secondary">
+            Agent Flow
+          </a>
           <a href="#markets" className="btn-secondary">
             Browse Markets
           </a>
+        </div>
+      </section>
+
+      {/* Agent ASP strip */}
+      <section id="agent" className="px-6 max-w-6xl mx-auto mb-10">
+        <div className="card p-6 grid md:grid-cols-4 gap-4 text-left">
+          <div>
+            <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">1. Intent</div>
+            <div className="text-sm text-white">User asks agent for a live micro-market</div>
+          </div>
+          <div>
+            <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">2. Create</div>
+            <div className="text-sm text-white">Agent opens 15s–5m market from TxODDS fixture</div>
+          </div>
+          <div>
+            <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">3. Trade</div>
+            <div className="text-sm text-white">YES/NO bets via connected Solana wallet</div>
+          </div>
+          <div>
+            <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">4. Settle</div>
+            <div className="text-sm text-white">Oracle settle + claim to wallet</div>
+          </div>
         </div>
       </section>
 

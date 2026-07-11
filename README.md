@@ -1,61 +1,113 @@
 # OKX MicroMarket Agent
 
-**Autonomous Agent Service Provider for Micro Prediction Markets on Solana with OKX Integration**
+**Autonomous Agent Service Provider (ASP)** for micro prediction markets on Solana.
 
-Built for the **OKX AI Genesis Hackathon**.
+Built for **OKX.AI Genesis** (Build X Series) — Jul 2 → Jul 17, 2026 23:59 UTC.
 
-## Overview
+## What it is
 
-OKX MicroMarket Agent is an **Agent Service Provider** that allows users to create, manage, and trade short-duration micro prediction markets directly through their OKX wallet.
+An agent that users can call to:
+1. **Create** short-duration micro markets (15s–5m) from live sports fixtures
+2. **Trade** YES/NO via connected Solana wallet
+3. **Settle** using TxODDS oracle data + on-chain validation
+4. **Claim** winnings back to the user wallet
 
-The agent can autonomously:
-- Create micro prediction markets
-- Execute trades based on logic or signals
-- Resolve markets using oracles
-- Distribute winnings back to the user’s OKX wallet
+This is a real **Agent Service Provider** surface: intent in → market lifecycle out.
 
-## Key Features
+## Why it fits OKX.AI Genesis
 
-- OKX Wallet connection & authentication
-- Autonomous micro market creation (5 minutes – 2 hours)
-- On-chain resolution and automatic payouts
-- Transparent performance tracking
-- Designed as a real **Agent Service Provider**
+| Requirement | How MicroPM covers it |
+|-------------|------------------------|
+| Build an ASP with clear use case | Autonomous micro-market operator |
+| Crypto / finance workflow | Prediction markets + wallet payouts |
+| Demo ≤ 90s | `npm run demo` + dashboard UI |
+| Listable service | Agent create / bet / settle / claim API path |
 
-## Why This Matters for OKX
-
-- Delivers a real **Agent Service Provider** (core focus of the hackathon)
-- Shows practical agent use case with real OKX wallet integration
-- Combines prediction markets + autonomous execution
-
-## Tech Stack
-
-- Solana + Anchor (Smart Contracts)
-- TypeScript (Agent Logic)
-- OKX Wallet Adapter
-
-## Getting Started
+## Quick start
 
 ```bash
 git clone https://github.com/Kubo-cmd/micro-pm-okx.git
 cd micro-pm-okx
-npm install
 cp .env.example .env
-# Add your wallet key to .env
+
+# pure logic demo (no chain / no Anchor required)
 npm run demo
+
+# optional full stack
+./setup-local.sh          # installs client + frontend; builds program if Anchor present
+npm run frontend          # dashboard
+./deploy.sh devnet        # when ready to deploy
 ```
 
 ## Demo
 
-[Demo Video – 90 seconds](https://youtu.be/placeholder-demo-link) (agent creating markets, OKX wallet bets, auto-resolution, performance dashboard)
+```bash
+npm run demo
+```
 
-## Roadmap
+Runs the ASP walkthrough + 22/22 logic simulation (spike detection, settlement, payouts).
 
-- [x] Core market creation & resolution
-- [x] OKX wallet integration
-- [x] Autonomous agent logic
-- [x] Performance dashboard
-- [ ] Revenue share model for agents
+Screen-record `npm run frontend` for the visual 90s clip for the #OKXAI post.
+
+## Architecture
+
+```
+User / OKX.AI ASP call
+        │
+        ▼
+┌──────────────────────┐
+│ Agent (TS client)    │  create · bet · settle · claim
+│ program/client/      │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐     ┌─────────────────────┐
+│ micropm (Anchor)     │◄────│ TxODDS / TxLINE     │
+│ program/programs/    │     │ oracle + odds SSE   │
+└──────────────────────┘     └─────────────────────┘
+           │
+           ▼
+┌──────────────────────┐
+│ Frontend dashboard   │  wallet · markets · live odds
+│ frontend/ (Next.js)  │
+└──────────────────────┘
+```
+
+## Repo layout
+
+```
+micro-pm-okx/
+├── program/                 # Anchor workspace (micropm)
+│   ├── programs/micropm/    # on-chain market logic
+│   ├── client/              # TS SDK (MicroPmManager, TxOddsClient)
+│   └── tests/
+├── frontend/                # Next.js ASP dashboard
+├── scripts/
+│   ├── simulation.js        # 22 pure-logic tests
+│   └── agent-demo.js        # 90s ASP CLI demo
+├── docs/ARCHITECTURE.md
+├── setup-local.sh
+├── deploy.sh
+└── .env.example
+```
+
+## Submission checklist (OKX.AI Genesis)
+
+- [x] ASP use case implemented (micro market agent)
+- [x] Public repo: https://github.com/Kubo-cmd/micro-pm-okx
+- [x] Runnable demo: `npm run demo` (22/22)
+- [ ] List ASP on OKX.AI marketplace (pass review)
+- [ ] X post with #OKXAI + ≤90s demo walkthrough
+- [ ] Google form before **Jul 17, 2026 23:59 UTC**
+
+Tracks of interest: **Best Product** · **Finance Copilot** · **Creative Genius**
+
+## Tech
+
+- Solana + Anchor (`micropm`)
+- TypeScript agent SDK
+- TxODDS oracle integration path
+- Next.js dashboard + Solana wallet adapter
 
 ## License
 
@@ -63,6 +115,6 @@ MIT
 
 ---
 
-**Submitted for OKX AI Genesis Hackathon — Agent Service Provider track.**
+**OKX.AI Genesis — Agent Service Provider**
 
 PATTERN PERSISTS.

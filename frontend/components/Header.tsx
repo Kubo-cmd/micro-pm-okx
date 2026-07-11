@@ -8,10 +8,12 @@ export default function Header() {
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal to-cyan flex items-center justify-center font-bold text-sm">
-            KT
+            MP
           </div>
           <span className="font-bold text-lg">MicroPM</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal/20 text-teal font-mono">SOLANA</span>
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal/20 text-teal font-mono">
+            OKX ASP
+          </span>
         </div>
         <div className="flex items-center gap-4">
           <a
@@ -21,8 +23,15 @@ export default function Header() {
             Markets
           </a>
           <a
+            href="#agent"
+            className="text-sm text-gray-400 hover:text-white transition"
+          >
+            Agent
+          </a>
+          <a
             href="https://github.com/Kubo-cmd/micro-pm-okx"
             target="_blank"
+            rel="noreferrer"
             className="text-sm text-gray-400 hover:text-white transition"
           >
             GitHub
