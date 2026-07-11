@@ -3,8 +3,9 @@ import './globals.css';
 import { WalletContextProvider } from '@/lib/WalletContext';
 
 export const metadata: Metadata = {
-  title: 'MicroPM | Sub-Minute Micro Prediction Markets on Solana',
-  description: 'Create and settle prediction markets in under 60 seconds using live TxODDS odds data + on-chain Merkle proof settlement.',
+  title: 'MicroPM Agent | OKX.AI ASP — Micro Prediction Markets',
+  description:
+    'Autonomous Agent Service Provider for micro prediction markets on Solana. Create, trade, and settle in under 60 seconds with TxODDS oracle data.',
 };
 
 export default function RootLayout({
