@@ -1,120 +1,125 @@
-# OKX MicroMarket Agent
+# OKX Autonomous Multichain AI
 
-**Autonomous Agent Service Provider (ASP)** for micro prediction markets on Solana.
+A policy-controlled trading agent for discovering, evaluating, and executing spot opportunities across OKX Wallet and OKX Onchain OS-supported networks.
 
-Built for **OKX.AI Genesis** (Build X Series) — Jul 2 → Jul 17, 2026 23:59 UTC.
+The project is being built around one principle: **the agent may reason autonomously, but it only acts inside explicit user-owned risk boundaries.**
 
-## What it is
+## Current status
 
-An agent that users can call to:
-1. **Create** short-duration micro markets (15s–5m) from live sports fixtures
-2. **Trade** YES/NO via connected Solana wallet
-3. **Settle** using TxODDS oracle data + on-chain validation
-4. **Claim** winnings back to the user wallet
+The current `main` branch contains the product foundation:
 
-This is a real **Agent Service Provider** surface: intent in → market lifecycle out.
+- Customizable agent strategy and risk-policy dashboard
+- Observe, approval-gated, and guarded-autonomy modes
+- Chain and asset allowlists
+- Trade-size, exposure, loss, slippage, frequency, liquidity, stop-loss, and take-profit limits
+- Versioned policy validation and local persistence
+- Injected OKX Wallet EVM discovery and account connection
+- Wallet account, network, and disconnect state handling
+- Server-side OKX Onchain OS v6 authentication
+- Cached supported-chain readiness endpoint
+- Bearer-protected quote proxy with bounded streaming input
+- Exact normalized quote validation and OKX response-envelope checks
 
-## Why it fits OKX.AI Genesis
+Real swap signing and autonomous execution are **not enabled yet**. The interface labels simulated data and unavailable integrations explicitly.
 
-| Requirement | How MicroPM covers it |
-|-------------|------------------------|
-| Build an ASP with clear use case | Autonomous micro-market operator |
-| Crypto / finance workflow | Prediction markets + wallet payouts |
-| Demo ≤ 90s | `npm run demo` + dashboard UI |
-| Listable service | Agent create / bet / settle / claim API path |
+## Product direction
+
+The target lifecycle is:
+
+```text
+User mandate
+    ↓
+Intent + strategy engine
+    ↓
+Market and portfolio analysis
+    ↓
+Deterministic risk-policy gate
+    ↓
+OKX route discovery and quote validation
+    ↓
+Simulation
+    ↓
+Wallet approval or bounded delegated execution
+    ↓
+Transaction monitoring, accounting, and exit management
+```
+
+The system is chain-agnostic by design. Strategy code should operate on normalized assets, quotes, policies, and execution results rather than embedding EVM, Solana, or other chain-specific behavior.
+
+## Safety model
+
+- OKX API credentials stay server-side and must never use a `NEXT_PUBLIC_` prefix.
+- The quote proxy requires a separate bearer token.
+- Quote bodies are read through a hard byte limit, including chunked requests.
+- Inputs are normalized and bounded before signing an upstream request.
+- Wallet accounts remain the signing authority unless a future delegated policy explicitly permits otherwise.
+- Invalid policy changes automatically stop a running preview.
+- No private keys belong in this repository or browser storage.
 
 ## Quick start
+
+Requirements: Node.js 20+ and npm.
 
 ```bash
 git clone https://github.com/Kubo-cmd/micro-pm-okx.git
 cd micro-pm-okx
-cp .env.example .env
-
-# pure logic demo (no chain / no Anchor required)
-npm run demo
-
-# optional full stack
-./setup-local.sh          # installs client + frontend; builds program if Anchor present
-npm run frontend          # dashboard
-./deploy.sh devnet        # when ready to deploy
+cp .env.example frontend/.env.local
+npm run setup
+npm run dev
 ```
 
-## Demo
+Open http://localhost:3000.
+
+## Environment
+
+Configure these only when testing live OKX Onchain OS connectivity:
+
+```dotenv
+OKX_DEX_API_KEY=
+OKX_DEX_SECRET_KEY=
+OKX_DEX_PASSPHRASE=
+OKX_DEX_PROJECT_ID=
+OKX_DEX_PROXY_TOKEN=
+```
+
+Without credentials, the dashboard remains usable in safe preview mode and reports that DEX credentials are required.
+
+## Commands
 
 ```bash
-npm run demo
+npm run dev        # start the control room
+npm test           # policy, wallet, and OKX adapter tests
+npm run typecheck  # strict TypeScript verification
+npm run build      # production build
+npm run verify     # tests + typecheck + build
+npm run audit      # production dependency audit
 ```
 
-Runs the ASP walkthrough + 22/22 logic simulation (spike detection, settlement, payouts).
+## Repository layout
 
-Screen-record `npm run frontend` for the visual 90s clip for the #OKXAI post.
-
-## Architecture
-
-```
-User / OKX.AI ASP call
-        │
-        ▼
-┌──────────────────────┐
-│ Agent (TS client)    │  create · bet · settle · claim
-│ program/client/      │
-└──────────┬───────────┘
-           │
-           ▼
-┌──────────────────────┐     ┌─────────────────────┐
-│ micropm (Anchor)     │◄────│ TxODDS / TxLINE     │
-│ program/programs/    │     │ oracle + odds SSE   │
-└──────────────────────┘     └─────────────────────┘
-           │
-           ▼
-┌──────────────────────┐
-│ Frontend dashboard   │  wallet · markets · live odds
-│ frontend/ (Next.js)  │
-└──────────────────────┘
-```
-
-## Repo layout
-
-```
-micro-pm-okx/
-├── program/                 # Anchor workspace (micropm)
-│   ├── programs/micropm/    # on-chain market logic
-│   ├── client/              # TS SDK (MicroPmManager, TxOddsClient)
-│   └── tests/
-├── frontend/                # Next.js ASP dashboard
-├── scripts/
-│   ├── simulation.js        # 22 pure-logic tests
-│   └── agent-demo.js        # 90s ASP CLI demo
+```text
+.
+├── frontend/
+│   ├── app/                 # dashboard and protected server routes
+│   ├── components/          # control-room UI
+│   └── lib/                 # policy, OKX API, and wallet adapters
 ├── docs/ARCHITECTURE.md
-├── setup-local.sh
-├── deploy.sh
+├── .github/workflows/ci.yml
 └── .env.example
 ```
 
-## Submission checklist (OKX.AI Genesis)
+## Roadmap
 
-- [x] ASP use case implemented (micro market agent)
-- [x] Public repo: https://github.com/Kubo-cmd/micro-pm-okx
-- [x] Runnable demo: `npm run demo` (22/22)
-- [ ] List ASP on OKX.AI marketplace (pass review)
-- [ ] X post with #OKXAI + ≤90s demo walkthrough
-- [ ] Google form before **Jul 17, 2026 23:59 UTC**
-
-Tracks of interest: **Best Product** · **Finance Copilot** · **Creative Genius**
-
-## Tech
-
-- Solana + Anchor (`micropm`)
-- TypeScript agent SDK
-- TxODDS oracle integration path
-- Next.js dashboard + Solana wallet adapter
+1. Live supported-chain and token discovery
+2. Read-only multichain portfolio aggregation
+3. Real OKX DEX quote presentation
+4. Transaction simulation and route-risk checks
+5. Wallet-approved swap construction
+6. Confirmation, accounting, and PnL tracking
+7. Strategy workers and monitored exit rules
+8. Carefully scoped guarded autonomy
+9. Additional wallet families and cross-chain recovery flows
 
 ## License
 
 MIT
-
----
-
-**OKX.AI Genesis — Agent Service Provider**
-
-PATTERN PERSISTS.
