@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Header from '@/components/Header';
 import { AgentPolicy, DEFAULT_POLICY, POLICY_PRESETS, calculateRiskScore, parsePolicy, validatePolicy } from '@/lib/agent-policy';
+import { Eip1193Provider, WalletIdentity, connectOkxEvmWallet, findOkxEvmProvider, shortAddress } from '@/lib/okx-wallet';
 
 const CHAINS = ['Ethereum', 'Solana', 'Base', 'Arbitrum', 'Polygon', 'BSC'];
 const numberFields: Array<{ key: keyof AgentPolicy; label: string; suffix: string; min: number; max: number; step?: number }> = [
@@ -24,7 +25,11 @@ export default function Dashboard() {
   const [policy, setPolicy] = useState<AgentPolicy>(DEFAULT_POLICY);
   const [live, setLive] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [notice, setNotice] = useState('Preview mode — execution adapters are not connected.');
+  const [walletProvider, setWalletProvider] = useState<Eip1193Provider | null>(null);
+  const [wallet, setWallet] = useState<WalletIdentity | null>(null);
+  const [walletBusy, setWalletBusy] = useState(false);
+  const [dexStatus, setDexStatus] = useState<'checking' | 'configured' | 'credentials-required' | 'unavailable'>('checking');
+  const [notice, setNotice] = useState('Preview mode — connect OKX Wallet to prove account ownership; execution remains disabled.');
   const errors = useMemo(() => validatePolicy(policy), [policy]);
   const riskScore = useMemo(() => calculateRiskScore(policy), [policy]);
 
@@ -39,6 +44,34 @@ export default function Dashboard() {
       setNotice('Browser storage is unavailable; changes will remain in this session only.');
     }
   }, []);
+
+  useEffect(() => {
+    setWalletProvider(findOkxEvmProvider(window as unknown as { okxwallet?: unknown }));
+    fetch('/api/okx/chains')
+      .then(async response => {
+        if (response.ok) return setDexStatus('configured');
+        const body = await response.json().catch(() => null) as { configured?: boolean } | null;
+        setDexStatus(body?.configured === false ? 'credentials-required' : 'unavailable');
+      })
+      .catch(() => setDexStatus('unavailable'));
+  }, []);
+
+  useEffect(() => {
+    if (!walletProvider?.on) return;
+    const invalidate = () => { setWallet(null); setNotice('OKX Wallet account changed or disconnected. Reconnect to refresh identity.'); };
+    const updateChain = (value: unknown) => {
+      if (typeof value === 'string' && /^0x[0-9a-fA-F]+$/.test(value)) setWallet(current => current ? { ...current, chainId: value } : current);
+      else invalidate();
+    };
+    walletProvider.on('accountsChanged', invalidate);
+    walletProvider.on('chainChanged', updateChain);
+    walletProvider.on('disconnect', invalidate);
+    return () => {
+      walletProvider.removeListener?.('accountsChanged', invalidate);
+      walletProvider.removeListener?.('chainChanged', updateChain);
+      walletProvider.removeListener?.('disconnect', invalidate);
+    };
+  }, [walletProvider]);
 
   useEffect(() => {
     if (errors.length && live) {
@@ -61,10 +94,31 @@ export default function Dashboard() {
   };
   const resetPolicy = () => { setPolicy(DEFAULT_POLICY); setSaved(false); setLive(false); setNotice('Policy reset to the balanced preview preset.'); };
   const selectPreset = (key: keyof typeof POLICY_PRESETS) => { setPolicy({ ...POLICY_PRESETS[key] }); setSaved(false); };
+  const connectWallet = async () => {
+    if (!walletProvider || walletBusy) return;
+    setWalletBusy(true);
+    try {
+      const identity = await connectOkxEvmWallet(walletProvider);
+      setWallet(identity);
+      setNotice(`OKX Wallet connected on chain ${identity.chainId}. Signing and swaps remain disabled.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'OKX Wallet connection failed.');
+    } finally {
+      setWalletBusy(false);
+    }
+  };
   const toggleChain = (chain: string) => patchPolicy({ allowedChains: policy.allowedChains.includes(chain) ? policy.allowedChains.filter(c => c !== chain) : [...policy.allowedChains, chain] });
 
   return <main>
-    <Header live={live} onToggle={() => setLive(false)} />
+    <Header
+      live={live}
+      walletLabel={wallet ? shortAddress(wallet.address) : walletProvider ? 'Connect OKX Wallet' : 'OKX Wallet not detected'}
+      walletAvailable={Boolean(walletProvider)}
+      walletBusy={walletBusy}
+      dexStatus={dexStatus}
+      onToggle={() => setLive(false)}
+      onConnectWallet={connectWallet}
+    />
     <div className="shell">
       <aside className="sidebar">
         <div className="agent-orb"><span>AX</span><i className={live ? 'pulse live' : 'pulse'} /></div>
