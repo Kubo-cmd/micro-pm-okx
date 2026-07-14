@@ -1,25 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { WalletContextProvider } from '@/lib/WalletContext';
 
 export const metadata: Metadata = {
-  title: 'MicroPM Agent | OKX.AI ASP — Micro Prediction Markets',
-  description:
-    'Autonomous Agent Service Provider for micro prediction markets on Solana. Create, trade, and settle in under 60 seconds with TxODDS oracle data.',
+  title: 'OKX Agent Control — Multichain Trading Intelligence',
+  description: 'Configure and supervise a policy-controlled multichain trading agent for OKX Wallet and OKX DEX.',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en" className="dark">
-      <body className="bg-dark text-white min-h-screen antialiased">
-        <WalletContextProvider>
-          {children}
-        </WalletContextProvider>
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en"><body>{children}</body></html>;
 }

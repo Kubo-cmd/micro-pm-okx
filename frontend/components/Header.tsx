@@ -1,51 +1,33 @@
 'use client';
 
-import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
-
-export default function Header() {
+export default function Header({
+  live,
+  walletLabel,
+  walletAvailable,
+  walletBusy,
+  dexStatus,
+  onToggle,
+  onConnectWallet,
+}: {
+  live: boolean;
+  walletLabel: string;
+  walletAvailable: boolean;
+  walletBusy: boolean;
+  dexStatus: 'checking' | 'configured' | 'credentials-required' | 'unavailable';
+  onToggle: () => void;
+  onConnectWallet: () => void;
+}) {
+  const dexLabel = dexStatus === 'configured' ? 'OKX DEX connected' : dexStatus === 'credentials-required' ? 'OKX DEX credentials needed' : dexStatus === 'unavailable' ? 'OKX DEX unavailable' : 'Checking OKX DEX…';
   return (
-    <header className="border-b border-white/5 px-6 py-4">
-      <div className="max-w-6xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal to-cyan flex items-center justify-center font-bold text-sm">
-            MP
-          </div>
-          <span className="font-bold text-lg">MicroPM</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal/20 text-teal font-mono">
-            OKX ASP
-          </span>
-        </div>
-        <div className="flex items-center gap-4">
-          <a
-            href="#markets"
-            className="text-sm text-gray-400 hover:text-white transition"
-          >
-            Markets
-          </a>
-          <a
-            href="#agent"
-            className="text-sm text-gray-400 hover:text-white transition"
-          >
-            Agent
-          </a>
-          <a
-            href="https://github.com/Kubo-cmd/micro-pm-okx"
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm text-gray-400 hover:text-white transition"
-          >
-            GitHub
-          </a>
-          <WalletMultiButton
-            style={{
-              background: 'linear-gradient(135deg, #14B8A6, #06B6D4)',
-              fontSize: '14px',
-              padding: '8px 16px',
-              borderRadius: '8px',
-              fontWeight: '600',
-            }}
-          />
-        </div>
+    <header className="topbar">
+      <div className="brand"><span className="brand-mark">O</span><div><strong>OKX AGENT</strong><small>MULTICHAIN CONTROL</small></div></div>
+      <nav><a href="#overview">Overview</a><a href="#strategy">Strategy</a><a href="#risk">Risk</a><a href="#activity">Activity</a></nav>
+      <div className="top-actions">
+        <span className="network"><i aria-hidden="true" /> {dexLabel}</span>
+        <button className={live ? 'kill active' : 'kill'} onClick={onToggle}>{live ? 'Stop preview' : 'Preview paused'}</button>
+        <button className="wallet" disabled={!walletAvailable || walletBusy} onClick={onConnectWallet} title={walletAvailable ? 'Connect using the injected OKX Wallet provider' : 'Install the OKX Wallet browser extension to connect'}>
+          {walletBusy ? 'Connecting…' : walletLabel}
+        </button>
       </div>
     </header>
   );
