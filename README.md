@@ -92,8 +92,10 @@ npm test           # policy, wallet, and OKX adapter tests
 npm run typecheck  # strict TypeScript verification
 npm run build      # production build
 npm run verify     # tests + typecheck + build
-npm run audit      # production dependency audit
+npm run audit      # fail on high/critical production advisories
 ```
+
+The current dependency graph reports two moderate PostCSS advisories inherited through Next.js. The audit command still prints them but fails only on high or critical findings while the project tracks a non-breaking upstream fix.
 
 ## Repository layout
 
