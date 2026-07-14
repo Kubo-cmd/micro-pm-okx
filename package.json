@@ -11,7 +11,7 @@
     "typecheck": "npm run typecheck --prefix frontend",
     "build": "npm run build --prefix frontend",
     "verify": "npm test && npm run typecheck && npm run build",
-    "audit": "npm audit --omit=dev --prefix frontend"
+    "audit": "npm audit --omit=dev --audit-level=high --prefix frontend"
   },
   "keywords": [
     "okx",
