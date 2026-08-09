@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildOkxHeaders, credentialsFromEnv, isAuthorizedProxyRequest, readJsonBodyLimited, validateQuoteRequest } from '@/lib/okx-api';
+import { analyzeRouteRisk } from '@/lib/route-risk';
 
 export async function POST(request: NextRequest) {
   if (!isAuthorizedProxyRequest(request.headers.get('authorization'), process.env.OKX_DEX_PROXY_TOKEN)) {
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
     const payload: unknown = await response.json();
     const envelope = payload as { code?: unknown; data?: unknown };
     if (!response.ok || envelope.code !== '0' || !Array.isArray(envelope.data)) return NextResponse.json({ error: 'OKX DEX did not return a usable quote.' }, { status: 502 });
-    return NextResponse.json(payload);
+    return NextResponse.json({ ...(payload as object), risk: analyzeRouteRisk(envelope.data) });
   } catch {
     return NextResponse.json({ error: 'OKX DEX quote request failed.' }, { status: 502 });
   }

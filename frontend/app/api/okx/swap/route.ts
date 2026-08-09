@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildOkxHeaders, credentialsFromEnv, isAuthorizedProxyRequest, readJsonBodyLimited, validateSwapRequest } from '@/lib/okx-api';
+import { analyzeRouteRisk } from '@/lib/route-risk';
 
 // Roadmap item 5: wallet-approved swap construction.
 // This route ONLY assembles the unsigned transaction payload from OKX DEX.
@@ -41,9 +42,14 @@ export async function POST(request: NextRequest) {
     if (!response.ok || envelope.code !== '0' || !Array.isArray(envelope.data) || envelope.data.length === 0) {
       return NextResponse.json({ error: 'OKX DEX did not return a usable swap payload.' }, { status: 502 });
     }
+    // Policy-gated: refuse to assemble an unsigned tx for a high-risk route.
+    const risk = analyzeRouteRisk(envelope.data);
+    if (risk.grade === 'high') {
+      return NextResponse.json({ error: 'Route rejected by risk policy.', risk }, { status: 422 });
+    }
     // Return the unsigned tx data verbatim. The client presents it to the
     // connected wallet for user-approved signing — never auto-executed.
-    return NextResponse.json({ unsigned: true, requiresWalletApproval: true, ...(payload as object) });
+    return NextResponse.json({ unsigned: true, requiresWalletApproval: true, risk, ...(payload as object) });
   } catch {
     return NextResponse.json({ error: 'OKX DEX swap construction request failed.' }, { status: 502 });
   }
