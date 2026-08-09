@@ -2,7 +2,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export type OkxCredentials = { apiKey: string; secretKey: string; passphrase: string; projectId?: string };
 export type QuoteRequest = { chainIndex?: unknown; amount?: unknown; fromTokenAddress?: unknown; toTokenAddress?: unknown; slippagePercent?: unknown };
+export type SwapRequest = QuoteRequest & { userWalletAddress?: unknown };
 export type NormalizedQuoteRequest = { chainIndex: string; amount: string; fromTokenAddress: string; toTokenAddress: string; slippagePercent?: string };
+export type NormalizedSwapRequest = NormalizedQuoteRequest & { userWalletAddress: string };
 
 export function buildOkxHeaders(credentials: OkxCredentials, method: string, requestPath: string, body = '', timestamp = new Date().toISOString()): Record<string, string> {
   const signature = createHmac('sha256', credentials.secretKey)
@@ -45,6 +47,18 @@ export function validateQuoteRequest(candidate: unknown): { ok: true; value: Nor
       ...(input.slippagePercent === undefined ? {} : { slippagePercent: String(input.slippagePercent).trim() }),
     },
   };
+}
+
+export function validateSwapRequest(candidate: unknown): { ok: true; value: NormalizedSwapRequest } | { ok: false; error: string } {
+  const base = validateQuoteRequest(candidate);
+  if (!base.ok) return base;
+  const input = (candidate ?? {}) as SwapRequest;
+  const wallet = typeof input.userWalletAddress === 'string' ? input.userWalletAddress.trim() : '';
+  // EVM hex (0x + 40) or base58-ish Solana/UTXO-style (32-44 chars); bounded, no whitespace.
+  const evm = /^0x[0-9a-fA-F]{40}$/.test(wallet);
+  const other = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet);
+  if (!evm && !other) return { ok: false, error: 'userWalletAddress must be a valid EVM (0x…40) or base58 wallet address.' };
+  return { ok: true, value: { ...base.value, userWalletAddress: wallet } };
 }
 
 export async function readJsonBodyLimited(stream: ReadableStream<Uint8Array> | null, maxBytes: number): Promise<unknown> {
