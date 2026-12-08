@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { POST } from './route';
 
 const endpoint = 'http://localhost/api/okx/swap';
-const token = 'synthetic-proxy-token';
+const token = 'test-token-0000000000';
 const validBody = {
   chainIndex: '1',
   amount: '1000',
@@ -30,9 +30,9 @@ async function json(response: Response): Promise<Record<string, unknown>> {
 describe('unsigned swap construction route', () => {
   beforeEach(() => {
     process.env.OKX_DEX_PROXY_TOKEN = token;
-    process.env.OKX_DEX_API_KEY = 'synthetic-api-key';
+    process.env.OKX_DEX_API_KEY = 'test-okx-api-key';
     process.env.OKX_DEX_SECRET_KEY = 'synthetic-secret';
-    process.env.OKX_DEX_PASSPHRASE = 'synthetic-passphrase';
+    process.env.OKX_DEX_PASSPHRASE = 'test-passphrase-0000';
   });
 
   afterEach(() => {
